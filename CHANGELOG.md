@@ -19,3 +19,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Initial release with foundation components
+
+## 2.0 — Local analytics expansion
+
+- Added a dedicated weighted, directed Reply graph with participant inspection.
+- Added advanced descriptive statistics and a staged analysis worker.
+- Analysis data is read from SQLite in batches and processed away from the UI thread.
+- Added appearance, density, message-display, and analysis-threshold preferences.
+- Improved messenger-like message grouping and date separators.
+- Removed sender-name pruning from sender lists and participant views.
+- Removed the AI-only sample export directory from the distributable project.
+- Added an index for reply-target lookups.

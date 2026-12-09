@@ -1,89 +1,51 @@
-# T_A_A - Telegram Archive Analysis
+# Telegram Archive Analyzer
 
-Export & Analysis of Telegram Chat
+A local-first browser application for exploring Telegram Desktop HTML exports. Imports, parsing, analysis, and the SQLite database run in the browser; the application does not upload archive content to a backend.
 
-## Overview
+## Run locally
 
-T_A_A is a robust, modular, and extensible system for importing Telegram chat exports, normalizing their heterogeneous data, storing structured representations, and providing analytical capabilities over large chat datasets.
-
-## Features
-
-- **Import**: Parse Telegram HTML/JSON export files
-- **Normalize**: Convert heterogeneous data into consistent internal schema
-- **Store**: Persist structured data in SQLite
-- **Analyze**: Generate statistics and insights
-- **Export**: Output results in various formats
-
-## Requirements
-
-- Python 3.12+
-
-## Installation
+Serve this directory over HTTP (required for browser WASM and file APIs):
 
 ```bash
-pip install -e ".[dev]"
+python -m http.server 8080
 ```
 
-## Usage
+Open `http://localhost:8080`.
 
-```bash
-# Show version
-t-aa version
+## Import
 
-# Import a Telegram export
-t-aa import <path-to-export>
+From Telegram Desktop, export chats in **HTML** format. Import a ZIP, export folder, or the `messages.html` parts. For media previews, import the full export folder/ZIP rather than only the HTML files.
 
-# Validate a dataset
-t-aa validate <dataset-path>
+## Current capabilities
 
-# Show statistics
-t-aa stats <dataset-path>
+- Telegram HTML parsing with multi-part message pages and media metadata
+- Local SQLite persistence through sql.js / WebAssembly and IndexedDB
+- Message search, sender/type filters, pagination, and JSON export
+- Participant activity summaries and descriptive behavioral signals
+- Temporal, content, and participation charts
+- Advanced descriptive statistics: quantiles, participation Gini, entropy, inter-message gaps, burstiness, and reply reciprocity
+- Chunked analysis in a Web Worker, with a small C-compiled WebAssembly kernel accelerating Gini and quantile calculations
+- Reply-based social graph with weighted directed edges and participant inspection
+- Local appearance and analysis preferences
+- Local JSON backup export
 
-# Analyze a dataset
-t-aa analyze <dataset-path>
+## Important interpretation notes
 
-# Export results
-t-aa export <dataset-path>
+- The Social Graph currently models **traceable direct replies**. It does not treat co-presence, shared topics, or inferred familiarity as direct relationships.
+- Behavioral indicators describe patterns in the exported conversation, not a person's complete or stable personality.
+- Statistics are limited by what Telegram's HTML export actually contains. Missing media, reply targets, timestamps, and deleted messages cannot be reconstructed.
+- The current database model stores one imported conversation at a time; importing another replaces the active dataset. Multi-archive management is a planned architectural expansion, not yet implemented.
+- All imported message text remains searchable and visible as exported. Analysis metrics may exclude service messages where appropriate, but the message explorer does not apply topic-based content filters.
 
-# Inspect dataset contents
-t-aa inspect <dataset-path>
-```
+## Technology
 
-## Development
+- Vanilla JavaScript and CSS
+- SQLite compiled to WebAssembly via sql.js
+- Dedicated `wasm/stats_core.wasm` numerical kernel (C ABI) for selected statistical primitives
+- IndexedDB persistence
+- Chart.js visualizations
+- Browser DOMParser for Telegram HTML
 
-### Run Tests
+The current analysis pipeline runs in a Web Worker and streams database rows in batches; selected numerical primitives (Gini and quantiles) run in the dedicated WebAssembly kernel. Other feature extraction remains JavaScript in the Worker.
 
-```bash
-pytest
-```
-
-### Run Linting
-
-```bash
-ruff check .
-```
-
-### Run Type Checking
-
-```bash
-mypy src/
-```
-
-## Project Structure
-
-```
-src/t_a_a/
-├── parser/          # Telegram export parsing
-├── models/          # Domain models
-├── normalization/   # Data normalization
-├── processing/      # Data transformations
-├── analysis/        # Analytics engine
-├── storage/         # Persistence layer
-├── export/          # Export generators
-├── cli/             # Command-line interface
-└── utils/           # Utilities
-```
-
-## License
-
-MIT
+Third-party libraries are currently loaded from CDNs on first launch. After the browser has cached them, normal use can continue without repeated downloads; a fully bundled offline distribution is a future packaging task.
