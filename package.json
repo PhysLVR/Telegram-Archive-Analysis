@@ -1,0 +1,19 @@
+{
+  "name": "taa-pro-local",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173 --open",
+    "build": "vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "chart.js": "^4.4.7",
+    "jszip": "^3.10.1",
+    "lucide": "^0.468.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.3"
+  }
+}

@@ -1,51 +1,25 @@
-# Telegram Archive Analyzer
+# TAA Pro — Telegram Archive Analyzer (100% Local & Offline)
 
-A local-first browser application for exploring Telegram Desktop HTML exports. Imports, parsing, analysis, and the SQLite database run in the browser; the application does not upload archive content to a backend.
+یک اپلیکیشن تحلیل آرشیو تلگرام با توان پردازشی بالا (Web Worker + WebAssembly)، کاملاً آفلاین و بدون هیچ وابستگی به CDN یا سرویس آنلاین.
 
-## Run locally
-
-Serve this directory over HTTP (required for browser WASM and file APIs):
+## راه‌اندازی لوکال (با Vite)
 
 ```bash
-python -m http.server 8080
+npm install
+npm run dev
 ```
 
-Open `http://localhost:8080`.
+یا برای ساخت نسخه نهایی (Production):
 
-## Import
+```bash
+npm run build
+npm run preview
+```
 
-From Telegram Desktop, export chats in **HTML** format. Import a ZIP, export folder, or the `messages.html` parts. For media previews, import the full export folder/ZIP rather than only the HTML files.
-
-## Current capabilities
-
-- Telegram HTML parsing with multi-part message pages and media metadata
-- Local SQLite persistence through sql.js / WebAssembly and IndexedDB
-- Message search, sender/type filters, pagination, and JSON export
-- Participant activity summaries and descriptive behavioral signals
-- Temporal, content, and participation charts
-- Advanced descriptive statistics: quantiles, participation Gini, entropy, inter-message gaps, burstiness, and reply reciprocity
-- Chunked analysis in a Web Worker, with a small C-compiled WebAssembly kernel accelerating Gini and quantile calculations
-- Reply-based social graph with weighted directed edges and participant inspection
-- Local appearance and analysis preferences
-- Local JSON backup export
-
-## Important interpretation notes
-
-- The Social Graph currently models **traceable direct replies**. It does not treat co-presence, shared topics, or inferred familiarity as direct relationships.
-- Behavioral indicators describe patterns in the exported conversation, not a person's complete or stable personality.
-- Statistics are limited by what Telegram's HTML export actually contains. Missing media, reply targets, timestamps, and deleted messages cannot be reconstructed.
-- The current database model stores one imported conversation at a time; importing another replaces the active dataset. Multi-archive management is a planned architectural expansion, not yet implemented.
-- All imported message text remains searchable and visible as exported. Analysis metrics may exclude service messages where appropriate, but the message explorer does not apply topic-based content filters.
-
-## Technology
-
-- Vanilla JavaScript and CSS
-- SQLite compiled to WebAssembly via sql.js
-- Dedicated `wasm/stats_core.wasm` numerical kernel (C ABI) for selected statistical primitives
-- IndexedDB persistence
-- Chart.js visualizations
-- Browser DOMParser for Telegram HTML
-
-The current analysis pipeline runs in a Web Worker and streams database rows in batches; selected numerical primitives (Gini and quantiles) run in the dedicated WebAssembly kernel. Other feature extraction remains JavaScript in the Worker.
-
-Third-party libraries are currently loaded from CDNs on first launch. After the browser has cached them, normal use can continue without repeated downloads; a fully bundled offline distribution is a future packaging task.
+## قابلیت‌های کلیدی
+- پشتیبانی از چت‌های **۱ میلیون+ پیام** و پوشه‌های دارای **۱۰۰۰+ فایل HTML** (`messages*.html`) و `result.json` و `.zip`
+- پشتیبانی کامل از **کشیدن و رها کردن مستقیم پوشه (Drag & Drop Folder)**
+- هسته آماری **WebAssembly (`stats_core.wasm`)** برای Gini، Quantiles، آنتروپی شانون و Burstiness
+- تفکیک دقیق کاربران **اینلاین‌بات (`via @bot`)** و جداسازی حساب‌های منتهی به `bot` از آمار انسانی
+- **گراف تعاملات شناور ۶۰ فریم‌برثانیه (Force-Directed Canvas)** با قابلیت زوم، جابجایی، درگ گره‌ها و هایلایت شبکه همسایه‌ها
+- خروجی **JSON سبک به تفکیک شخص** (تک‌فایل گروهی یا ZIP جداگانه برای هر شخص)
