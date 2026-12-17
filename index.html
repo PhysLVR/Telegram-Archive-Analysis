@@ -150,7 +150,6 @@
             <div class="mini-track w-full"><div class="mini-fill" id="sb-cache-bar"></div></div>
           </div>
           <div class="perf-line" id="perf-line">
-            <span class="dot-offline" aria-hidden="true"></span>
             <span>کاملاً آفلاین</span>
             <span id="perf-readout" class="mono ms-auto">—</span>
           </div>
@@ -648,10 +647,22 @@
               <div class="surface-card stack-md stab-panel" data-stab-panel="appearance">
                 <h3>ظاهر و چیدمان</h3>
                 <div class="setting-row">
-                  <div><div class="setting-title">تم رنگی</div><div class="setting-desc">انتخاب حالت تیره (Obsidian) یا روشن (Alabaster)</div></div>
+                  <div><div class="setting-title">پوسته</div><div class="setting-desc">انتخاب حالت تیره (Obsidian) یا روشن (Alabaster)</div></div>
                   <div class="seg-tabs" data-seg-setting="theme">
                     <button class="seg-btn" data-val="dark">تیره</button>
                     <button class="seg-btn" data-val="light">روشن</button>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">رنگ تأکید</div><div class="setting-desc">انتخاب سریع پالت رنگی مینیمال (بدون تغییر در عملکرد)</div></div>
+                  <div class="accent-swatches" data-accent-setting>
+                    <button type="button" class="accent-swatch" data-accent-val="neutral" style="--sw:#8b95a8" title="ساده (پیش‌فرض)" aria-label="ساده"></button>
+                    <button type="button" class="accent-swatch" data-accent-val="indigo" style="--sw:#6d8bff" title="نیلی" aria-label="نیلی"></button>
+                    <button type="button" class="accent-swatch" data-accent-val="emerald" style="--sw:#22c98d" title="زمرد" aria-label="زمرد"></button>
+                    <button type="button" class="accent-swatch" data-accent-val="cyan" style="--sw:#22c8e8" title="فیروزه" aria-label="فیروزه"></button>
+                    <button type="button" class="accent-swatch" data-accent-val="violet" style="--sw:#b06cff" title="بنفش" aria-label="بنفش"></button>
+                    <button type="button" class="accent-swatch" data-accent-val="amber" style="--sw:#f5a524" title="کهربا" aria-label="کهربا"></button>
+                    <button type="button" class="accent-swatch" data-accent-val="rose" style="--sw:#ff5f8d" title="سرخابی" aria-label="سرخابی"></button>
                   </div>
                 </div>
                 <div class="setting-row">
@@ -864,7 +875,7 @@
     <!-- Ultra-slim Bottom Status Bar -->
     <footer class="app-footer" id="app-footer">
       <div class="foot-group">
-        <span class="foot-item"><span class="dot-offline" aria-hidden="true"></span><span id="foot-status">آماده</span></span>
+        <span class="foot-item"><span id="foot-status">آماده</span></span>
         <span class="foot-sep">|</span>
         <span class="foot-item mono" id="foot-archive-info">بدون آرشیو</span>
       </div>

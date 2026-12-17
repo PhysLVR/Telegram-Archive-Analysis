@@ -87,6 +87,78 @@ html[data-theme="light"] {
   --heat-rgb: 28, 32, 40;
 }
 
+/* Minimal Accent Color Themes (from PhysLVR-Landing & Lector-Engine) */
+html[data-accent="indigo"] {
+  --accent: #6d8bff; --accent-soft: #93aaff; --accent-ink: #070b18;
+  --accent-dim: rgba(109, 139, 255, 0.12); --heat-rgb: 109, 139, 255;
+}
+html[data-theme="light"][data-accent="indigo"] {
+  --accent: #4460d8; --accent-soft: #6d8bff; --accent-ink: #ffffff;
+  --accent-dim: rgba(68, 96, 216, 0.1); --heat-rgb: 68, 96, 216;
+}
+html[data-accent="emerald"] {
+  --accent: #22c98d; --accent-soft: #5cdcb0; --accent-ink: #03180f;
+  --accent-dim: rgba(34, 201, 141, 0.12); --heat-rgb: 34, 201, 141;
+}
+html[data-theme="light"][data-accent="emerald"] {
+  --accent: #13855d; --accent-soft: #22c98d; --accent-ink: #ffffff;
+  --accent-dim: rgba(19, 133, 93, 0.1); --heat-rgb: 19, 133, 93;
+}
+html[data-accent="cyan"] {
+  --accent: #22c8e8; --accent-soft: #68dcf1; --accent-ink: #03181d;
+  --accent-dim: rgba(34, 200, 232, 0.12); --heat-rgb: 34, 200, 232;
+}
+html[data-theme="light"][data-accent="cyan"] {
+  --accent: #0f7f96; --accent-soft: #22c8e8; --accent-ink: #ffffff;
+  --accent-dim: rgba(15, 127, 150, 0.1); --heat-rgb: 15, 127, 150;
+}
+html[data-accent="violet"] {
+  --accent: #b06cff; --accent-soft: #caa0ff; --accent-ink: #12061c;
+  --accent-dim: rgba(176, 108, 255, 0.12); --heat-rgb: 176, 108, 255;
+}
+html[data-theme="light"][data-accent="violet"] {
+  --accent: #7b3ec4; --accent-soft: #b06cff; --accent-ink: #ffffff;
+  --accent-dim: rgba(123, 62, 196, 0.1); --heat-rgb: 123, 62, 196;
+}
+html[data-accent="amber"] {
+  --accent: #f5a524; --accent-soft: #f9c265; --accent-ink: #1d1204;
+  --accent-dim: rgba(245, 165, 36, 0.12); --heat-rgb: 245, 165, 36;
+}
+html[data-theme="light"][data-accent="amber"] {
+  --accent: #b56f00; --accent-soft: #f5a524; --accent-ink: #ffffff;
+  --accent-dim: rgba(181, 111, 0, 0.1); --heat-rgb: 181, 111, 0;
+}
+html[data-accent="rose"] {
+  --accent: #ff5f8d; --accent-soft: #ff92b1; --accent-ink: #210511;
+  --accent-dim: rgba(255, 95, 141, 0.12); --heat-rgb: 255, 95, 141;
+}
+html[data-theme="light"][data-accent="rose"] {
+  --accent: #c53460; --accent-soft: #ff5f8d; --accent-ink: #ffffff;
+  --accent-dim: rgba(197, 52, 96, 0.1); --heat-rgb: 197, 52, 96;
+}
+
+.accent-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.accent-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: var(--sw, var(--accent));
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.16s var(--ease-expo), box-shadow 0.16s var(--ease-smooth), border-color 0.16s ease;
+}
+.accent-swatch:hover { transform: scale(1.08); }
+.accent-swatch.active {
+  border-color: var(--text);
+  box-shadow: 0 0 0 2px var(--bg-raise), 0 0 0 3.5px var(--text);
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
@@ -166,15 +238,6 @@ svg.lucide { width: 15px; height: 15px; flex-shrink: 0; stroke-width: 1.75; }
 .stack-sm { display: flex; flex-direction: column; gap: 0.65rem; }
 .stack-md { display: flex; flex-direction: column; gap: 1rem; }
 .status-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
-
-/* Square status dot — landing signature */
-.dot-offline {
-  width: 6px; height: 6px;
-  background: var(--ok);
-  display: inline-block; flex-shrink: 0;
-  animation: sq-blink 2.8s var(--ease-smooth) infinite;
-}
-@keyframes sq-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
 /* Density & Font Scale Controls */
 html[data-font-scale="sm"] body { font-size: 13px; }
@@ -821,7 +884,7 @@ mark.hl { background: var(--warn-dim); color: var(--warn); padding: 0 2px; borde
 @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .dot-offline, .view-section.active, .toast-item { animation: none; }
+  .view-section.active, .toast-item { animation: none; }
 }
 
 /* ---------------- New Full-App Components ---------------- */

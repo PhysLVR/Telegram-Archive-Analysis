@@ -49,6 +49,7 @@ const BOOKMARKS_KEY = 'taa_bookmarks_v1';
 
 const DEFAULT_SETTINGS = {
   theme: 'dark',
+  accent: 'neutral',
   density: 'comfortable',
   fontScale: 'md',
   reduceMotion: false,
@@ -94,9 +95,17 @@ const settings = loadSettings();
 function applySettingsToDOM() {
   const html = document.documentElement;
   html.dataset.theme = settings.theme;
+  if (settings.accent && settings.accent !== 'neutral') {
+    html.dataset.accent = settings.accent;
+  } else {
+    delete html.dataset.accent;
+  }
   html.dataset.density = settings.density;
   html.dataset.fontScale = settings.fontScale;
   html.dataset.reducedMotion = String(!!settings.reduceMotion);
+
+  const metaTheme = document.querySelector('meta[name=theme-color]');
+  if (metaTheme) metaTheme.setAttribute('content', settings.theme === 'light' ? '#edeff2' : '#0c0d10');
 
   const footer = document.getElementById('app-footer');
   if (footer) footer.classList.toggle('hidden', !settings.showStatusBar);
@@ -121,6 +130,9 @@ function syncSettingsUI() {
     group.querySelectorAll('.seg-btn').forEach(btn => {
       btn.classList.toggle('active', String(settings[key]) === btn.dataset.val);
     });
+  });
+  document.querySelectorAll('[data-accent-val]').forEach(btn => {
+    btn.classList.toggle('active', (settings.accent || 'neutral') === btn.dataset.accentVal);
   });
   document.querySelectorAll('[data-bool-setting]').forEach(el => {
     el.checked = !!settings[el.dataset.boolSetting];
@@ -2057,6 +2069,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (state.data && state.view === 'analytics') renderAnalytics();
     }));
   });
+  document.querySelectorAll('[data-accent-val]').forEach(btn => btn.addEventListener('click', () => {
+    settings.accent = btn.dataset.accentVal;
+    saveSettings();
+    applySettingsToDOM();
+  }));
   document.querySelectorAll('[data-bool-setting]').forEach(el => el.addEventListener('change', () => {
     settings[el.dataset.boolSetting] = el.checked;
     saveSettings();
