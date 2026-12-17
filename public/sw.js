@@ -1,4 +1,4 @@
-/* TAA Pro — Subpath-Isolated Service Worker
+/* TAA | TG Archive Analyzer — Subpath-Isolated Service Worker
  * Strictly scoped to self.registration.scope so it never collides
  * with other PWAs hosted on the same GitHub Pages origin.
  */

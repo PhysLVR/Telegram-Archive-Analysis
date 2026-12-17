@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TAA Pro — تحلیل‌گر لوکال آرشیو تلگرام</title>
+  <title>TAA | TG Archive Analyzer</title>
   <meta name="theme-color" content="#0c0d10" />
-  <meta name="description" content="تحلیل‌گر لوکال، سریع و آفلاین آرشیوهای تلگرام (گروه، پی‌وی و کانال)" />
+  <meta name="description" content="تحلیل محلی و آفلاین آرشیوهای تلگرام (گروه، پی‌وی و کانال)" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="TAA Pro" />
+  <meta name="apple-mobile-web-app-title" content="TAA" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -30,7 +30,7 @@
             </svg>
             <i class="toggle-glyph" data-lucide="panel-right"></i>
           </span>
-          <span class="brand-title top-brand-text">TAA Pro</span>
+          <span class="brand-title top-brand-text" dir="ltr">TG Archive Analyzer</span>
         </button>
         <div class="top-ctx-pills hidden" id="top-ctx-pills">
           <span class="top-sep" aria-hidden="true"></span>
@@ -175,9 +175,8 @@
         <section id="view-import" class="view-section active">
           <div class="import-wrap">
             <div class="hero-head">
-              <span class="badge-clean badge-accent">نسخه حرفه‌ای · ۱۰۰٪ لوکال و آفلاین</span>
-              <h1>تحلیل‌گر آرشیو تلگرام</h1>
-              <p>پوشه <code>ChatExport</code>، فایل <code>result.json</code> (حتی ۷۰۰–۸۰۰ مگابایتی) یا آرشیو <code>.zip</code> را بدون ارسال هیچ داده‌ای به سرور بررسی کنید.</p>
+              <h1>باز کردن آرشیو</h1>
+              <p>پوشه <code>ChatExport</code>، فایل <code>result.json</code> یا آرشیو <code>.zip</code></p>
             </div>
 
             <div id="drop-zone" class="drop-zone">
@@ -187,7 +186,6 @@
                 <i data-lucide="upload-cloud"></i>
               </div>
               <h2>فایل‌ها یا پوشه خروجی را اینجا رها کنید</h2>
-              <p>پشتیبانی از ۱ میلیون+ پیام، خواندن جریانی JSON و کش موقت تکه‌تکه‌ای (IndexedDB)</p>
               <div class="row-gap center wrap">
                 <button id="btn-pick-files" type="button" class="btn-primary">
                   <i data-lucide="file-up"></i>
@@ -215,11 +213,11 @@
               </div>
               <div class="cap-item">
                 <i data-lucide="database"></i>
-                <div><strong>حافظه مدیریت‌شده</strong><span>کش تکه‌تکه LRU</span></div>
+                <div><strong>حافظه مدیریت‌شده</strong><span>کش تکه‌تکه LRU در IndexedDB</span></div>
               </div>
               <div class="cap-item">
                 <i data-lucide="command"></i>
-                <div><strong>دسترسی سریع</strong><span>کلید Ctrl+K و پنل جزئیات</span></div>
+                <div><strong>پشتیبانی از فایل حجیم</strong><span>خواندن جریانی JSON و ۱ میلیون+ پیام</span></div>
               </div>
             </div>
 
@@ -640,6 +638,7 @@
               <button class="snav-btn" data-stab="graph"><i data-lucide="share-2"></i><span>گراف تعاملات</span></button>
               <button class="snav-btn" data-stab="storage"><i data-lucide="hard-drive"></i><span>حافظه و خروجی</span></button>
               <button class="snav-btn" data-stab="shortcuts"><i data-lucide="keyboard"></i><span>میانبرها</span></button>
+              <button class="snav-btn" data-stab="about"><i data-lucide="info"></i><span>درباره</span></button>
             </nav>
 
             <div class="settings-panels">
@@ -845,6 +844,48 @@
                   <div class="shortcut-row"><span>باز و بسته کردن پنل جزئیات</span><kbd dir="ltr">I</kbd></div>
                   <div class="shortcut-row"><span>بستن پنجره یا پنل فعال</span><kbd dir="ltr">Esc</kbd></div>
                   <div class="shortcut-row"><span>جابجایی سریع بین صفحات اصلی</span><kbd dir="ltr">1 … 9</kbd></div>
+                </div>
+              </div>
+
+              <!-- About -->
+              <div class="surface-card stack-md stab-panel hidden" data-stab-panel="about">
+                <div class="stack-sm">
+                  <div class="status-row wrap">
+                    <h3 dir="ltr">TG Archive Analyzer</h3>
+                    <span class="badge-clean mono">v2.0.0</span>
+                  </div>
+                  <p class="text-sm text-sec" style="line-height: 1.9;">
+                    <strong>TG Archive Analyzer</strong> یک ابزار کاملاً <strong>کلاینت‌ساید (Client-Side)</strong> و آفلاین برای بررسی، جستجو و تحلیل آرشیوهای خروجی تلگرام (گروه، گفتگوی خصوصی و کانال) است. تمام پردازش‌ها — از خواندن فایل و ایندکس‌سازی تا محاسبات آماری و رسم گراف — درون مرورگر شما با Web Worker و WebAssembly انجام می‌شود؛ <strong>هیچ داده یا پیامی به هیچ سروری ارسال یا آپلود نمی‌شود</strong> و حتی می‌توانید پس از بارگذاری برنامه اینترنت را قطع کنید و با خیال راحت آرشیوهایتان را بررسی نمایید.
+                  </p>
+                  <p class="text-sm text-sec" style="line-height: 1.9;">
+                    این برنامه برای آرشیوهای حجیم طراحی شده است؛ با خواندن جریانی فایل‌های JSON، بارگذاری تکه‌تکه و کش موقت مدیریت‌شده در IndexedDB می‌توانید حتی تاریخچه‌هایی با بیش از یک میلیون پیام را بدون افت سرعت مرور کنید و در هر لحظه تمام کش محلی را از بخش حافظه موقت پاک کنید.
+                  </p>
+                </div>
+
+                <div class="stack-sm">
+                  <h4 class="text-sm">حداقل و سیستم پیشنهادی</h4>
+                  <div class="shortcut-list">
+                    <div class="shortcut-row">
+                      <span>مرورگر</span>
+                      <span class="text-xs text-sec">Chrome / Edge / Firefox / Safari به‌روز (پشتیبانی از WebAssembly و IndexedDB)</span>
+                    </div>
+                    <div class="shortcut-row">
+                      <span>حافظه RAM (حداقل)</span>
+                      <span class="text-xs text-sec">۴ گیگابایت (آرشیوهای معمولی تا ~۱۰۰ هزار پیام)</span>
+                    </div>
+                    <div class="shortcut-row">
+                      <span>حافظه RAM (پیشنهادی)</span>
+                      <span class="text-xs text-sec">۸ تا ۱۶ گیگابایت (آرشیوهای حجیم ۵۰۰ مگابایت تا ۱ میلیون+ پیام)</span>
+                    </div>
+                    <div class="shortcut-row">
+                      <span>فضای خالی دیسک</span>
+                      <span class="text-xs text-sec">حداقل ۲ برابر حجم فایل خروجی (برای کش موقت مرورگر)</span>
+                    </div>
+                    <div class="shortcut-row">
+                      <span>پردازنده</span>
+                      <span class="text-xs text-sec">دو هسته‌ای به بالا (پیشنهادی: چهار هسته‌ای برای پردازش سریع‌تر Worker و گراف)</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

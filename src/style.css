@@ -1,4 +1,4 @@
-/* TAA Pro — Design System aligned with PhysLVR Landing
+/* TAA | TG Archive Analyzer — Design System aligned with PhysLVR Landing
  * Minimal, dignified obsidian/graphite & cloudy alabaster neutrals.
  * Sharp / soft-square geometry (0–8px), crisp 1px hairlines, smooth motion.
  */
@@ -180,7 +180,7 @@ body {
   color: var(--text);
   overflow-x: clip;
   line-height: 1.75;
-  font-size: 14px;
+  font-size: 0.875rem;
   transition: background-color 0.35s var(--ease-smooth), color 0.35s var(--ease-smooth);
 }
 
@@ -239,10 +239,10 @@ svg.lucide { width: 15px; height: 15px; flex-shrink: 0; stroke-width: 1.75; }
 .stack-md { display: flex; flex-direction: column; gap: 1rem; }
 .status-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 
-/* Density & Font Scale Controls */
-html[data-font-scale="sm"] body { font-size: 13px; }
-html[data-font-scale="md"] body { font-size: 14px; }
-html[data-font-scale="lg"] body { font-size: 15.5px; }
+/* Density & Font Scale Controls (scale root so rem-based typography updates everywhere) */
+html[data-font-scale="sm"] { font-size: 14.5px; }
+html[data-font-scale="md"] { font-size: 16px; }
+html[data-font-scale="lg"] { font-size: 18px; }
 
 html[data-density="compact"] .surface-card { padding: 0.85rem; }
 html[data-density="compact"] .main-area { gap: 0.9rem; padding: 1rem 1.25rem; }
@@ -282,7 +282,8 @@ html[data-theme="light"] .top-bar {
 @media (min-width: 860px) { .top-center { display: flex; } }
 .top-end { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
 .top-brand-text { display: none; }
-@media (min-width: 640px) { .top-brand-text { display: inline-flex; } }
+@media (min-width: 640px) { .top-brand-text { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; font-size: 0.88rem; letter-spacing: -0.01em; } }
+.brand-pipe { color: var(--border-strong); font-weight: 400; }
 
 .top-ctx-pills { display: none; align-items: center; gap: 0.75rem; min-width: 0; }
 @media (min-width: 768px) { .top-ctx-pills { display: flex; } }

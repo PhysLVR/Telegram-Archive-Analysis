@@ -13,9 +13,9 @@ function buildManifest(base) {
   const asset = (file) => (base === './' ? `./${file}` : `${base}${file}`);
   return {
     id: scope,
-    name: 'TAA Pro — تحلیل‌گر لوکال آرشیو تلگرام',
-    short_name: 'TAA Pro',
-    description: 'تحلیل‌گر لوکال، سریع و آفلاین آرشیوهای تلگرام (گروه، پی‌وی و کانال)',
+    name: 'TAA | TG Archive Analyzer',
+    short_name: 'TAA',
+    description: 'تحلیل محلی و آفلاین آرشیوهای تلگرام (گروه، پی‌وی و کانال)',
     lang: 'fa',
     dir: 'rtl',
     start_url: scope,
