@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="12" fill="#0c0d10"/>
+  <rect x="2" y="2" width="60" height="60" rx="10" stroke="#c4ccd9" stroke-opacity="0.22" stroke-width="2"/>
+  <!-- Minimalist stacked archive bars + analytical signal nodes -->
+  <path d="M16 20H48L42 28H16V20Z" fill="#eceef2"/>
+  <path d="M16 32H38L33 40H16V32Z" fill="#9aa0ad"/>
+  <path d="M16 44H29L25 50H16V44Z" fill="#5bc29a"/>
+  <!-- Right analytical trend line -->
+  <path d="M36 46L43 38L49 41L53 31" stroke="#eceef2" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter"/>
+  <rect x="50.5" y="28.5" width="5" height="5" fill="#5bc29a"/>
+</svg>

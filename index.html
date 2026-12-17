@@ -1,325 +1,891 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl" data-theme="dark">
+<html lang="fa" dir="rtl" data-theme="dark" data-density="comfortable" data-font-scale="md">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TAA Pro — تحلیل‌گر لوکال آرشیو تلگرام (WASM)</title>
+  <title>TAA Pro — تحلیل‌گر لوکال آرشیو تلگرام</title>
+  <meta name="theme-color" content="#0c0d10" />
+  <meta name="description" content="تحلیل‌گر لوکال، سریع و آفلاین آرشیوهای تلگرام (گروه، پی‌وی و کانال)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TAA Pro" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Mobile Bar -->
-    <header class="mobile-bar">
-      <div class="brand-row">
-        <div class="brand-logo">T</div>
-        <div>
-          <div class="brand-title">تحلیل‌گر آرشیو تلگرام</div>
-          <div class="brand-sub" id="mobile-chat-title">آماده ورود دیتا</div>
+  <div class="app-sheet">
+    <!-- Unified Sticky Top App Header (inspired by Lector-Engine) -->
+    <header class="top-bar" id="top-bar">
+      <div class="top-start">
+        <button id="btn-sidebar-toggle" class="brand-toggle-btn" type="button" title="باز و بسته کردن منو (B)" aria-label="باز و بسته کردن منو">
+          <span class="brand-logo" aria-hidden="true">
+            <svg class="logo-mark" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M14 18H50L44 27H14V18Z" fill="currentColor"/>
+              <path d="M14 31H38L33 40H14V31Z" fill="currentColor" opacity="0.62"/>
+              <path d="M14 44H28L24 51H14V44Z" fill="#5bc29a"/>
+              <path d="M35 46L42 37L48 40L52 29" stroke="currentColor" stroke-width="3" stroke-linecap="square"/>
+              <rect x="49.5" y="26.5" width="5" height="5" fill="#5bc29a"/>
+            </svg>
+            <i class="toggle-glyph" data-lucide="panel-right"></i>
+          </span>
+          <span class="brand-title top-brand-text">TAA Pro</span>
+        </button>
+        <div class="top-ctx-pills hidden" id="top-ctx-pills">
+          <span class="top-sep" aria-hidden="true"></span>
+          <strong class="top-ctx-name truncate" id="ctx-chat-name">—</strong>
+          <div class="select-shell pill">
+            <select id="ctx-chat-type-select" class="type-pill-select" title="تغییر دستی نوع گفتگو">
+              <option value="group">گروه</option>
+              <option value="private">پی‌وی</option>
+              <option value="channel">کانال</option>
+            </select>
+          </div>
         </div>
       </div>
-      <div class="row-gap">
-        <button id="btn-theme-mobile" class="btn-sec btn-icon" title="تغییر تم"></button>
-        <button id="btn-mobile-menu" class="btn-sec btn-icon" title="منو"></button>
+
+      <div class="top-center">
+        <button id="btn-cmd-palette" class="cmd-trigger" type="button" title="جستجوی سریع و فرمان‌ها (Ctrl+K)">
+          <i data-lucide="search"></i>
+          <span class="cmd-trigger-text">جستجو در صفحات، افراد، آرشیوها...</span>
+          <kbd class="kbd-hint" dir="ltr">Ctrl+K</kbd>
+        </button>
+      </div>
+
+      <div class="top-end">
+        <button id="btn-save-cache-quick" class="icon-btn hidden" title="ذخیره در حافظه موقت" aria-label="ذخیره موقت">
+          <i data-lucide="bookmark-plus"></i>
+        </button>
+        <button id="btn-theme" class="icon-btn" title="تغییر تم (تیره / روشن)" aria-label="تغییر تم">
+          <i data-lucide="sun-moon"></i>
+        </button>
+        <button id="btn-inspector-toggle" class="icon-btn" title="پنل جزئیات (I)" aria-label="پنل جزئیات">
+          <i data-lucide="panel-left"></i>
+        </button>
+        <button id="btn-top-settings" class="icon-btn" title="تنظیمات" aria-label="تنظیمات">
+          <i data-lucide="settings"></i>
+        </button>
       </div>
     </header>
 
-    <!-- Sidebar -->
-    <aside id="sidebar" class="sidebar">
-      <div>
-        <div class="sidebar-head">
-          <div class="brand-logo lg">T</div>
-          <div class="min-w-0">
-            <div class="brand-title">TAA Pro <span class="accent-tag">WASM</span></div>
-            <div class="brand-sub truncate" id="sidebar-chat-title">آرشیو بارگذاری نشده</div>
-          </div>
-        </div>
-        <nav class="nav-list" id="nav-list">
-          <button class="nav-btn active" data-view="import">ورود دیتا و نمونه</button>
-          <button class="nav-btn" data-view="dashboard">داشبورد</button>
-          <button class="nav-btn" data-view="messages">مرورگر پیام‌ها</button>
-          <button class="nav-btn" data-view="participants">افراد و ربات‌ها</button>
-          <button class="nav-btn" data-view="analytics">تحلیل پیشرفته & WASM</button>
-          <button class="nav-btn" data-view="graph">گراف تعاملات شناور</button>
-          <button class="nav-btn" data-view="export">خروجی سبک JSON</button>
-        </nav>
-      </div>
-      <div class="sidebar-foot">
-        <div class="status-box">
-          <div class="status-row"><span>هسته پردازشی:</span><span class="badge badge-accent">WASM + Stream</span></div>
-          <div class="status-row"><span>آخرین پردازش:</span><span id="perf-readout" class="mono text-emerald">—</span></div>
-          <div class="status-row"><span>وضعیت شبکه:</span><span class="badge badge-human">۱۰۰٪ آفلاین</span></div>
-        </div>
-        <div class="row-gap">
-          <button id="btn-theme" class="btn-sec flex-1">تغییر تم</button>
-          <button id="btn-clear-all" class="btn-sec text-rose" title="پاک‌سازی">پاک‌سازی</button>
-        </div>
-      </div>
-    </aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
 
-    <!-- Main -->
-    <main class="main-area">
-      <div id="top-context-bar" class="context-bar hidden">
-        <div class="row-gap wrap">
-          <strong id="ctx-chat-name">—</strong>
-          <span class="badge badge-accent" id="ctx-chat-type">—</span>
-          <span class="text-mut text-xs" id="ctx-date-range">—</span>
-        </div>
-        <div class="row-gap wrap">
-          <label class="row-gap text-xs text-sec">
-            <span>من در چت:</span>
-            <select id="select-me" class="input-ctrl compact"><option value="">انتخاب نشده</option></select>
-          </label>
-          <button id="btn-quick-export-json" class="btn-primary compact">خروجی سبک JSON</button>
-        </div>
-      </div>
-
-      <!-- IMPORT -->
-      <section id="view-import" class="view-section active">
-        <div class="import-wrap">
-          <div class="hero-head">
-            <span class="badge badge-accent">معماری جریانی برای ۱ میلیون+ پیام • بدون وابستگی آنلاین</span>
-            <h1>تحلیل‌گر فوق‌سریع آرشیو تلگرام</h1>
-            <p>پوشه کامل <code>ChatExport</code> (شامل ۱۰۰۰+ فایل <code>messages*.html</code>)، فایل <code>result.json</code> یا آرشیو <code>.zip</code> را بکشید و رها کنید.</p>
-          </div>
-          <div id="drop-zone" class="drop-zone">
-            <input type="file" id="file-input" multiple accept=".html,.htm,.json,.zip" class="hidden" />
-            <input type="file" id="folder-input" webkitdirectory directory multiple class="hidden" />
-            <div class="drop-icon">📂</div>
-            <h2>فایل‌ها یا کل پوشه ChatExport را اینجا بکشید و رها کنید</h2>
-            <p>پشتیبانی کامل از درگ پوشه با بیش از ۱۰۰۰ فایل HTML، مدیا، result.json و ZIP</p>
-            <div class="row-gap center wrap">
-              <button id="btn-pick-files" type="button" class="btn-primary">انتخاب فایل‌ها (HTML / JSON / ZIP)</button>
-              <button id="btn-pick-folder" type="button" class="btn-sec">انتخاب پوشه خروجی</button>
-              <button id="btn-load-demo" type="button" class="btn-sec btn-emerald">بارگذاری دیتای نمونه فارسی</button>
-            </div>
-          </div>
-          <div id="import-progress" class="surface-card hidden">
+    <!-- App Body: Sidebar + Main Workspace + Contextual Inspector Drawer -->
+    <div class="app-body">
+      <!-- Left/Right Collapsible Sidebar -->
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-scroll">
+          <div class="sb-archive-card hidden" id="sb-archive-card">
             <div class="status-row">
-              <strong id="progress-stage">در حال آماده‌سازی...</strong>
-              <strong id="progress-pct" class="mono text-sky">0%</strong>
+              <span class="badge-clean badge-accent" id="sb-archive-type">گروه</span>
+              <span class="mono text-xs text-mut" id="sb-archive-count">0</span>
             </div>
-            <div class="prog-track"><div id="progress-bar" class="prog-fill"></div></div>
+            <div class="sb-archive-name truncate" id="sidebar-chat-title">آرشیو بارگذاری نشده</div>
+            <div class="text-xs text-faint truncate" id="ctx-date-range">—</div>
+          </div>
+
+          <nav class="nav-list" id="nav-list" aria-label="منوی اصلی">
+            <div class="nav-group-label">فضای کار</div>
+            <button class="nav-btn active" data-view="import">
+              <i data-lucide="folder-input"></i>
+              <span>ورود دیتا</span>
+            </button>
+            <button class="nav-btn" data-view="dashboard">
+              <i data-lucide="layout-dashboard"></i>
+              <span>داشبورد</span>
+            </button>
+            <button class="nav-btn" data-view="messages">
+              <i data-lucide="message-square"></i>
+              <span>پیام‌ها</span>
+            </button>
+            <button class="nav-btn" data-view="participants" id="nav-participants-btn">
+              <i data-lucide="users"></i>
+              <span id="nav-participants-label">افراد</span>
+            </button>
+            <button class="nav-btn" data-view="media">
+              <i data-lucide="image"></i>
+              <span>گالری رسانه</span>
+              <span class="nav-count hidden" id="nav-media-count">0</span>
+            </button>
+            <button class="nav-btn" data-view="bookmarks">
+              <i data-lucide="star"></i>
+              <span>نشان‌شده‌ها</span>
+              <span class="nav-count hidden" id="nav-bookmark-count">0</span>
+            </button>
+
+            <div class="nav-group-label">تحلیل پیشرفته</div>
+            <button class="nav-btn" data-view="analytics">
+              <i data-lucide="bar-chart-3"></i>
+              <span>تحلیل آماری</span>
+            </button>
+            <button class="nav-btn" data-view="graph" id="nav-graph-btn">
+              <i data-lucide="share-2"></i>
+              <span>گراف تعاملات</span>
+            </button>
+
+            <div class="nav-group-label">سیستم و داده</div>
+            <button class="nav-btn" data-view="export">
+              <i data-lucide="download"></i>
+              <span>خروجی داده</span>
+            </button>
+            <button class="nav-btn" data-view="cache">
+              <i data-lucide="database"></i>
+              <span>حافظه موقت</span>
+              <span class="nav-count hidden" id="nav-cache-count">0</span>
+            </button>
+            <button class="nav-btn" data-view="settings">
+              <i data-lucide="settings"></i>
+              <span>تنظیمات</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="sidebar-foot">
+          <div class="sb-cache-mini" id="sb-cache-mini">
             <div class="status-row text-xs text-mut">
-              <span id="progress-detail">پردازش دسته‌ای در Worker...</span>
-              <span id="progress-speed" class="mono">—</span>
+              <span>کش محلی</span>
+              <span class="mono" id="sb-cache-usage">0 MB</span>
+            </div>
+            <div class="mini-track w-full"><div class="mini-fill" id="sb-cache-bar"></div></div>
+          </div>
+          <div class="perf-line" id="perf-line">
+            <span class="dot-offline" aria-hidden="true"></span>
+            <span>کاملاً آفلاین</span>
+            <span id="perf-readout" class="mono ms-auto">—</span>
+          </div>
+          <button id="btn-clear-all" class="btn-ghost w-full compact text-rose hidden" title="بستن آرشیو فعلی">
+            <i data-lucide="x-circle"></i>
+            <span>بستن آرشیو فعلی</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <main class="main-area" id="main-area">
+        <!-- Subtle background cache restore banner -->
+        <div id="cache-stream-banner" class="stream-banner hidden">
+          <div class="row-gap">
+            <i data-lucide="loader" class="spin"></i>
+            <span id="cache-stream-text" class="text-xs">در حال بازیابی پیام‌ها از حافظه موقت...</span>
+          </div>
+          <div class="mini-track"><div id="cache-stream-fill" class="mini-fill"></div></div>
+        </div>
+
+        <!-- IMPORT -->
+        <section id="view-import" class="view-section active">
+          <div class="import-wrap">
+            <div class="hero-head">
+              <span class="badge-clean badge-accent">نسخه حرفه‌ای · ۱۰۰٪ لوکال و آفلاین</span>
+              <h1>تحلیل‌گر آرشیو تلگرام</h1>
+              <p>پوشه <code>ChatExport</code>، فایل <code>result.json</code> (حتی ۷۰۰–۸۰۰ مگابایتی) یا آرشیو <code>.zip</code> را بدون ارسال هیچ داده‌ای به سرور بررسی کنید.</p>
+            </div>
+
+            <div id="drop-zone" class="drop-zone">
+              <input type="file" id="file-input" multiple accept=".html,.htm,.json,.zip" class="hidden" />
+              <input type="file" id="folder-input" webkitdirectory directory multiple class="hidden" />
+              <div class="drop-icon-wrap">
+                <i data-lucide="upload-cloud"></i>
+              </div>
+              <h2>فایل‌ها یا پوشه خروجی را اینجا رها کنید</h2>
+              <p>پشتیبانی از ۱ میلیون+ پیام، خواندن جریانی JSON و کش موقت تکه‌تکه‌ای (IndexedDB)</p>
+              <div class="row-gap center wrap">
+                <button id="btn-pick-files" type="button" class="btn-primary">
+                  <i data-lucide="file-up"></i>
+                  <span>انتخاب فایل</span>
+                </button>
+                <button id="btn-pick-folder" type="button" class="btn-sec">
+                  <i data-lucide="folder-open"></i>
+                  <span>انتخاب پوشه</span>
+                </button>
+                <button id="btn-load-demo" type="button" class="btn-ghost">
+                  <i data-lucide="sparkles"></i>
+                  <span>نمونه آزمایشی</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="cap-strip">
+              <div class="cap-item">
+                <i data-lucide="shield-check"></i>
+                <div><strong>تفکیک هوشمند</strong><span>پی‌وی، گروه و کانال</span></div>
+              </div>
+              <div class="cap-item">
+                <i data-lucide="cpu"></i>
+                <div><strong>هسته WASM</strong><span>تحلیل آماری سریع</span></div>
+              </div>
+              <div class="cap-item">
+                <i data-lucide="database"></i>
+                <div><strong>حافظه مدیریت‌شده</strong><span>کش تکه‌تکه LRU</span></div>
+              </div>
+              <div class="cap-item">
+                <i data-lucide="command"></i>
+                <div><strong>دسترسی سریع</strong><span>کلید Ctrl+K و پنل جزئیات</span></div>
+              </div>
+            </div>
+
+            <div id="import-progress" class="surface-card stack-sm hidden">
+              <div class="status-row">
+                <strong id="progress-stage" class="text-sm">در حال آماده‌سازی...</strong>
+                <strong id="progress-pct" class="mono text-sky text-sm">0%</strong>
+              </div>
+              <div class="prog-track"><div id="progress-bar" class="prog-fill"></div></div>
+              <div class="status-row text-xs text-mut">
+                <span id="progress-detail">پردازش در Web Worker...</span>
+                <span id="progress-speed" class="mono">—</span>
+              </div>
+            </div>
+
+            <!-- Quick access to recently cached archives -->
+            <div id="import-recent-cache" class="stack-sm hidden">
+              <div class="section-inline-head">
+                <h3>آرشیوهای ذخیره‌شده در حافظه موقت</h3>
+                <button id="btn-goto-cache-from-import" class="link-btn">مدیریت حافظه</button>
+              </div>
+              <div id="import-cache-list" class="cache-grid"></div>
             </div>
           </div>
-          <div class="grid-3">
-            <div class="surface-card"><h4>پردازش دسته‌ای ۱M+ پیام</h4><p>خواندن فایل‌ها در دسته‌های ۱۵تایی و نگهداری تمام پیام‌ها در حافظه Worker بدون قفل شدن UI.</p></div>
-            <div class="surface-card"><h4>تفکیک ربات و اینلاین‌بات</h4><p>کاربران <code>via @bot</code> آدم جدید محسوب نمی‌شوند و شناسه‌های منتهی به <code>bot</code> از آمار انسانی جدا می‌شوند.</p></div>
-            <div class="surface-card"><h4>گراف شناور + خروجی سبک</h4><p>گراف Force-Directed روی Canvas با ۶۰ فریم‌برثانیه و خروجی JSON سبک به تفکیک هر شخص.</p></div>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- DASHBOARD -->
-      <section id="view-dashboard" class="view-section">
-        <div class="kpi-grid">
-          <div class="surface-card"><div class="kpi-lbl">کل پیام‌ها</div><div class="kpi-val" id="kpi-total-msgs">—</div><div class="kpi-sub" id="kpi-daily-avg">—</div></div>
-          <div class="surface-card"><div class="kpi-lbl">انسان‌های واقعی</div><div class="kpi-val text-emerald" id="kpi-humans">—</div><div class="kpi-sub">بدون ربات‌ها و سیستمی</div></div>
-          <div class="surface-card"><div class="kpi-lbl">ربات‌ها و اینلاین‌بات‌ها</div><div class="kpi-val text-amber" id="kpi-bots">—</div><div class="kpi-sub" id="kpi-inline-uses">—</div></div>
-          <div class="surface-card"><div class="kpi-lbl">کل ریپلای‌ها</div><div class="kpi-val text-sky" id="kpi-replies">—</div><div class="kpi-sub" id="kpi-reply-rate">—</div></div>
-          <div class="surface-card"><div class="kpi-lbl">شاخص جینی (WASM)</div><div class="kpi-val text-indigo mono" id="kpi-gini">—</div><div class="kpi-sub" id="kpi-gini-hint">—</div></div>
-        </div>
-        <div class="grid-2-1">
-          <div class="surface-card">
-            <div class="card-head"><h3>روند فعالیت زمانی</h3><span class="text-xs text-mut">روزانه</span></div>
-            <div class="chart-box"><canvas id="chart-timeline"></canvas></div>
-          </div>
-          <div class="surface-card">
-            <div class="card-head"><h3>توزیع نوع محتوا</h3></div>
-            <div class="chart-box"><canvas id="chart-types"></canvas></div>
-          </div>
-        </div>
-        <div class="grid-2-1">
-          <div class="surface-card">
-            <div class="card-head"><h3>هیت‌مپ ساعتی-هفتگی (۷×۲۴)</h3><span class="text-xs text-mut">شدت فعالیت</span></div>
-            <div id="heatmap-container" class="scroll-x"></div>
-          </div>
-          <div class="surface-card">
-            <div class="card-head"><h3>فعال‌ترین افراد</h3><button id="btn-goto-participants" class="link-btn">مشاهده همه</button></div>
-            <div id="dash-top-humans" class="stack-sm"></div>
-          </div>
-        </div>
-      </section>
+        <!-- DASHBOARD -->
+        <section id="view-dashboard" class="view-section">
+          <div class="kpi-grid" id="kpi-grid"></div>
 
-      <!-- MESSAGES -->
-      <section id="view-messages" class="view-section">
-        <div class="surface-card stack-sm">
-          <div class="filter-grid">
-            <input id="msg-search" type="text" class="input-ctrl span-2" placeholder="جستجوی هوشمند متن (یکسان‌سازی ی/ک و ارقام)..." />
-            <select id="msg-sender" class="input-ctrl"><option value="">همه فرستنده‌ها</option></select>
-            <select id="msg-type" class="input-ctrl">
-              <option value="all">همه انواع پیام</option>
-              <option value="text">فقط متنی</option>
-              <option value="photo">عکس</option>
-              <option value="video">ویدیو</option>
-              <option value="voice">ویس</option>
-              <option value="sticker">استیکر</option>
-              <option value="file">فایل</option>
-              <option value="inline_bot">استفاده از اینلاین‌بات (via)</option>
-              <option value="reply">فقط ریپلای‌ها</option>
-              <option value="forward">فقط فورواردها</option>
-            </select>
-            <select id="msg-bot-filter" class="input-ctrl">
-              <option value="humans">فقط انسان‌ها (پیش‌فرض)</option>
-              <option value="all">همه (شامل ربات‌ها)</option>
-              <option value="bots">فقط ربات‌ها</option>
-            </select>
+          <!-- Private-chat balance visual (only shown for PV) -->
+          <div id="dash-pv-balance" class="surface-card stack-sm hidden">
+            <div class="card-head">
+              <h3>توازن مشارکت در گفتگو</h3>
+              <span class="text-xs text-mut" id="pv-balance-badge">—</span>
+            </div>
+            <div id="pv-balance-content"></div>
           </div>
-          <div class="status-row wrap">
-            <div class="row-gap text-xs text-sec">
-              <span id="msg-count-label">0 پیام</span>
-              <select id="msg-sort" class="input-ctrl compact">
-                <option value="desc">جدیدترین ابتدا</option>
-                <option value="asc">قدیمی‌ترین ابتدا</option>
-                <option value="longest">طولانی‌ترین متن</option>
+
+          <!-- Highlights Strip: Peak day, longest streak, active days -->
+          <div id="dash-highlights" class="highlight-strip"></div>
+
+          <div class="grid-2-1">
+            <div class="surface-card">
+              <div class="card-head">
+                <h3 id="dash-timeline-title">روند فعالیت</h3>
+                <span class="text-xs text-mut">روزانه</span>
+              </div>
+              <div class="chart-box"><canvas id="chart-timeline"></canvas></div>
+            </div>
+            <div class="surface-card">
+              <div class="card-head"><h3>ترکیب محتوا</h3></div>
+              <div class="chart-box"><canvas id="chart-types"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid-2-1">
+            <div class="surface-card">
+              <div class="card-head">
+                <h3>الگوی ساعتی-هفتگی</h3>
+                <span class="text-xs text-mut">۷×۲۴</span>
+              </div>
+              <div id="heatmap-container" class="scroll-x"></div>
+            </div>
+            <div class="surface-card">
+              <div class="card-head">
+                <h3 id="dash-side-list-title">فعال‌ترین افراد</h3>
+                <button id="btn-goto-participants" class="link-btn">مشاهده همه</button>
+              </div>
+              <div id="dash-top-humans" class="stack-sm"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MESSAGES -->
+        <section id="view-messages" class="view-section">
+          <div class="surface-card stack-sm">
+            <div class="filter-bar">
+              <div class="search-wrap flex-1">
+                <i data-lucide="search"></i>
+                <input id="msg-search" type="text" class="input-ctrl w-full search-input" placeholder="جستجو در متن، فرستنده یا منبع فوروارد... (/)" />
+              </div>
+              <select id="msg-sender" class="input-ctrl"><option value="">همه فرستنده‌ها</option></select>
+              <select id="msg-type" class="input-ctrl">
+                <option value="all">همه انواع</option>
+                <option value="text">متن</option>
+                <option value="photo">عکس</option>
+                <option value="video">ویدیو</option>
+                <option value="voice">ویس</option>
+                <option value="sticker">استیکر</option>
+                <option value="file">فایل</option>
+                <option value="inline_bot">اینلاین‌بات (via)</option>
+                <option value="reply">ریپلای</option>
+                <option value="forward">فوروارد</option>
+                <option value="reacted">ری‌اکشن‌دار</option>
               </select>
-              <button id="btn-toggle-view-mode" class="btn-sec compact">حالت حبابی / جدولی</button>
+              <select id="msg-bot-filter" class="input-ctrl">
+                <option value="humans">فقط انسان‌ها</option>
+                <option value="all">همه</option>
+                <option value="bots">فقط ربات‌ها</option>
+              </select>
             </div>
-            <button id="btn-export-filtered" class="btn-sec compact">خروجی JSON فیلترشده</button>
-          </div>
-        </div>
-        <div id="messages-list" class="stack-sm"></div>
-        <div id="messages-pagination" class="row-gap center"></div>
-      </section>
-
-      <!-- PARTICIPANTS -->
-      <section id="view-participants" class="view-section">
-        <div class="surface-card status-row wrap">
-          <div class="row-gap wrap">
-            <button class="btn-primary compact ptab-btn" data-ptab="humans">انسان‌ها (<span id="ptab-humans-cnt">0</span>)</button>
-            <button class="btn-sec compact ptab-btn" data-ptab="bots">ربات‌ها و اینلاین‌بات‌ها (<span id="ptab-bots-cnt">0</span>)</button>
-            <button class="btn-sec compact ptab-btn" data-ptab="compare">مقایسه دو نفر</button>
-          </div>
-          <div class="row-gap">
-            <input id="part-search" type="text" class="input-ctrl compact" placeholder="جستجوی نام..." />
-            <select id="part-sort" class="input-ctrl compact">
-              <option value="count">بیشترین پیام</option>
-              <option value="avgLen">طولانی‌ترین پیام</option>
-              <option value="replyRate">بیشترین نرخ ریپلای</option>
-              <option value="mtld">تنوع واژگانی (MTLD)</option>
-            </select>
-          </div>
-        </div>
-        <div id="ptab-humans-panel" class="grid-3"></div>
-        <div id="ptab-bots-panel" class="hidden"></div>
-        <div id="ptab-compare-panel" class="surface-card hidden"></div>
-      </section>
-
-      <!-- ANALYTICS & WASM -->
-      <section id="view-analytics" class="view-section">
-        <div class="surface-card status-row wrap">
-          <div>
-            <h3>آزمایشگاه آمار پیشرفته و هسته WebAssembly</h3>
-            <p class="text-xs text-sec">محاسبات Gini، صدک‌های توزیع، آنتروپی شانون و Burstiness در حافظه خطی WASM.</p>
-          </div>
-          <div id="wasm-telemetry" class="row-gap wrap"></div>
-        </div>
-        <div id="adv-stats-grid" class="grid-4"></div>
-        <div class="grid-2">
-          <div class="surface-card stack-sm">
-            <div class="card-head"><h3>کلمات کلیدی پرتکرار</h3><span class="text-xs text-mut">نرمال‌شده</span></div>
-            <div id="keywords-cloud" class="row-gap wrap"></div>
-          </div>
-          <div class="surface-card stack-sm">
-            <h3>ردیاب کلمات سفارشی (Triggers)</h3>
-            <div class="row-gap">
-              <input id="trigger-input" type="text" class="input-ctrl flex-1" placeholder="کلمات را با ویرگول جدا کنید..." />
-              <button id="btn-run-triggers" class="btn-primary compact">بررسی</button>
+            <div class="status-row wrap">
+              <div class="row-gap text-xs text-mut">
+                <span id="msg-count-label" class="mono">0 پیام</span>
+                <span class="sep-dot">•</span>
+                <select id="msg-sort" class="input-ctrl compact">
+                  <option value="desc">جدیدترین</option>
+                  <option value="asc">قدیمی‌ترین</option>
+                  <option value="longest">طولانی‌ترین</option>
+                </select>
+              </div>
+              <div class="row-gap">
+                <button id="btn-toggle-view-mode" class="btn-ghost compact">
+                  <i data-lucide="table-2"></i>
+                  <span id="btn-view-mode-label">نمایش جدولی</span>
+                </button>
+                <button id="btn-export-filtered" class="btn-ghost compact">
+                  <i data-lucide="file-json"></i>
+                  <span>خروجی نتایج</span>
+                </button>
+              </div>
             </div>
-            <div id="triggers-result" class="stack-sm"></div>
           </div>
-        </div>
-        <div class="surface-card stack-sm">
-          <h3>ایموجی‌ها و ری‌اکشن‌های برتر</h3>
-          <div id="emoji-grid" class="row-gap wrap"></div>
-        </div>
-      </section>
+          <div id="messages-list" class="stack-sm"></div>
+          <div id="messages-sentinel" class="msg-sentinel" aria-hidden="true"></div>
+          <div id="messages-pagination" class="infinite-status row-gap center wrap"></div>
+        </section>
 
-      <!-- FLOATING FORCE-DIRECTED SOCIAL GRAPH -->
-      <section id="view-graph" class="view-section">
-        <div class="surface-card status-row wrap">
-          <div class="row-gap wrap">
-            <label class="row-gap text-xs text-sec">
-              <span>تعداد گره‌ها:</span>
-              <input id="graph-max-nodes" type="range" min="20" max="180" value="90" />
-              <span id="graph-max-nodes-val" class="mono text-sky">90</span>
-            </label>
-            <label class="row-gap text-xs text-sec">
-              <span>حداقل وزن یال:</span>
-              <input id="graph-min-weight" type="range" min="1" max="50" value="1" />
-              <span id="graph-min-weight-val" class="mono text-sky">1</span>
-            </label>
-            <label class="row-gap text-xs text-sec cursor-pointer">
-              <input id="graph-floating" type="checkbox" checked />
-              <span>حالت شناور زنده (Physics)</span>
-            </label>
-            <label class="row-gap text-xs text-sec cursor-pointer">
-              <input id="graph-exclude-bots" type="checkbox" checked />
-              <span>حذف ربات‌ها</span>
-            </label>
+        <!-- PARTICIPANTS / PV DUO / CHANNEL SOURCES -->
+        <section id="view-participants" class="view-section">
+          <div class="surface-card status-row wrap" id="participants-toolbar">
+            <div class="seg-tabs" id="participants-tabs">
+              <button class="seg-btn active ptab-btn" data-ptab="humans">انسان‌ها (<span id="ptab-humans-cnt">0</span>)</button>
+              <button class="seg-btn ptab-btn" data-ptab="bots" id="ptab-bots-btn">ربات‌ها (<span id="ptab-bots-cnt">0</span>)</button>
+              <button class="seg-btn ptab-btn" data-ptab="compare" id="ptab-compare-btn">مقایسه</button>
+            </div>
+            <div class="row-gap" id="participants-search-wrap">
+              <input id="part-search" type="text" class="input-ctrl compact" placeholder="جستجوی نام..." />
+              <select id="part-sort" class="input-ctrl compact">
+                <option value="count">بیشترین پیام</option>
+                <option value="reactionsReceived">بیشترین ری‌اکشن دریافتی</option>
+                <option value="mediaCount">بیشترین رسانه</option>
+                <option value="avgLen">میانگین طول</option>
+                <option value="replyRate">نرخ ریپلای</option>
+                <option value="mtld">تنوع واژگانی</option>
+              </select>
+            </div>
           </div>
-          <div class="row-gap">
-            <input id="graph-search-node" type="text" class="input-ctrl compact" placeholder="جستجوی گره در گراف..." />
-            <button id="btn-graph-reheat" class="btn-sec compact">پخش مجدد</button>
-            <button id="btn-graph-reset" class="btn-sec compact">بازنشانی نما</button>
-          </div>
-        </div>
-        <div class="grid-2-1">
-          <div id="graph-canvas-host" class="surface-card graph-host">
-            <canvas id="graph-canvas"></canvas>
-            <div class="graph-hud" id="graph-hud">—</div>
-          </div>
-          <div id="graph-inspector" class="surface-card stack-sm">
-            <h3>جزئیات گره انتخاب‌شده</h3>
-            <p class="text-xs text-sec">گره‌ها را بکشید (Drag)، با اسکرول زوم کنید و روی هر گره کلیک یا هاور کنید تا شبکه همسایه‌های آن روشن شود.</p>
-          </div>
-        </div>
-      </section>
 
-      <!-- EXPORT CENTER -->
-      <section id="view-export" class="view-section">
-        <div class="surface-card stack-md">
+          <div id="ptab-humans-panel" class="grid-3"></div>
+          <div id="ptab-bots-panel" class="hidden"></div>
+          <div id="ptab-compare-panel" class="surface-card hidden"></div>
+          <div id="ptab-channel-panel" class="stack-md hidden"></div>
+        </section>
+
+        <!-- MEDIA GALLERY -->
+        <section id="view-media" class="view-section">
+          <div class="surface-card status-row wrap">
+            <div class="seg-tabs" id="media-tabs">
+              <button class="seg-btn active mtab-btn" data-mtab="all">همه (<span id="mtab-all-cnt">0</span>)</button>
+              <button class="seg-btn mtab-btn" data-mtab="photo">عکس (<span id="mtab-photo-cnt">0</span>)</button>
+              <button class="seg-btn mtab-btn" data-mtab="video">ویدیو (<span id="mtab-video-cnt">0</span>)</button>
+            </div>
+            <span class="text-xs text-mut" id="media-gallery-note">فقط فایل‌هایی که همراه پوشه یا ZIP بارگذاری شده‌اند</span>
+          </div>
+          <div id="media-gallery-grid" class="media-grid"></div>
+        </section>
+
+        <!-- BOOKMARKS -->
+        <section id="view-bookmarks" class="view-section">
           <div class="status-row wrap">
             <div>
-              <h2>مرکز خروجی سبک JSON به تفکیک پیام‌های شخص</h2>
-              <p class="text-xs text-sec">ساخت خروجی تمیز و کم‌حجم در Worker بدون کند شدن مرورگر.</p>
+              <h2>پیام‌های نشان‌شده</h2>
+              <p class="text-xs text-mut">ذخیره محلی برای مرور سریع نقل‌قول‌ها و پیام‌های مهم همین آرشیو</p>
             </div>
-            <span class="badge badge-human" id="export-size-est">تعداد پیام: —</span>
+            <div class="row-gap">
+              <button id="btn-export-bookmarks" class="btn-sec compact">
+                <i data-lucide="file-json"></i>
+                <span>دانلود JSON</span>
+              </button>
+              <button id="btn-clear-bookmarks" class="btn-ghost compact text-rose">
+                <i data-lucide="trash-2"></i>
+                <span>پاک‌سازی</span>
+              </button>
+            </div>
           </div>
+          <div id="bookmarks-list" class="stack-sm"></div>
+        </section>
+
+        <!-- ANALYTICS -->
+        <section id="view-analytics" class="view-section">
+          <div class="status-row wrap">
+            <div>
+              <h2>تحلیل آماری پیشرفته</h2>
+              <p class="text-xs text-mut" id="analytics-subtitle">محاسبه‌شده با هسته WebAssembly</p>
+            </div>
+            <div id="wasm-telemetry" class="row-gap wrap"></div>
+          </div>
+
+          <div id="adv-stats-grid" class="grid-4"></div>
+
+          <div class="surface-card stack-sm" id="monthly-activity-card">
+            <div class="card-head"><h3>توزیع ماهانه فعالیت</h3><span class="text-xs text-mut">بر اساس تاریخ پیام‌ها</span></div>
+            <div id="monthly-bars-host" class="monthly-bars"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="surface-card stack-sm">
+              <div class="card-head"><h3>کلمات پرتکرار</h3><span class="text-xs text-mut">کلیک برای جستجو</span></div>
+              <div id="keywords-cloud" class="chip-cloud"></div>
+            </div>
+            <div class="surface-card stack-sm">
+              <h3>ردیاب کلمات سفارشی</h3>
+              <div class="row-gap">
+                <input id="trigger-input" type="text" class="input-ctrl flex-1" placeholder="مثلاً: پروژه، قرارداد، لینک (با ویرگول)" />
+                <button id="btn-run-triggers" class="btn-primary compact">بررسی</button>
+              </div>
+              <div id="triggers-result" class="stack-sm"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="surface-card stack-sm">
+              <h3>ایموجی‌ها و ری‌اکشن‌های برتر</h3>
+              <div id="emoji-grid" class="chip-cloud"></div>
+            </div>
+            <div class="surface-card stack-sm" id="top-reactors-card">
+              <h3>پرتعامل‌ترین افراد (ری‌اکشن)</h3>
+              <div id="top-reactors-list" class="stack-sm"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SOCIAL GRAPH (GROUPS ONLY) -->
+        <section id="view-graph" class="view-section">
+          <div class="surface-card status-row wrap">
+            <div class="row-gap wrap graph-controls">
+              <label class="ctrl-inline">
+                <span>گره‌ها</span>
+                <input id="graph-max-nodes" type="range" min="20" max="180" value="90" />
+                <span id="graph-max-nodes-val" class="mono text-sky">90</span>
+              </label>
+              <label class="ctrl-inline">
+                <span>حداقل تعامل</span>
+                <input id="graph-min-weight" type="range" min="1" max="50" value="1" />
+                <span id="graph-min-weight-val" class="mono text-sky">1</span>
+              </label>
+              <label class="ctrl-inline cursor-pointer">
+                <input id="graph-floating" type="checkbox" checked />
+                <span>فیزیک زنده</span>
+              </label>
+              <label class="ctrl-inline cursor-pointer">
+                <input id="graph-exclude-bots" type="checkbox" checked />
+                <span>بدون ربات</span>
+              </label>
+            </div>
+            <div class="row-gap">
+              <input id="graph-search-node" type="text" class="input-ctrl compact" placeholder="یافتن عضو..." />
+              <button id="btn-graph-reheat" class="btn-ghost compact" title="پخش مجدد">
+                <i data-lucide="refresh-cw"></i>
+              </button>
+              <button id="btn-graph-reset" class="btn-ghost compact" title="بازنشانی نما">
+                <i data-lucide="maximize-2"></i>
+              </button>
+            </div>
+          </div>
+          <div class="grid-2-1">
+            <div id="graph-canvas-host" class="surface-card graph-host">
+              <canvas id="graph-canvas"></canvas>
+              <div class="graph-hud" id="graph-hud">—</div>
+            </div>
+            <div id="graph-inspector" class="surface-card stack-sm">
+              <h3>جزئیات گره</h3>
+              <p class="text-xs text-mut">روی هر گره کلیک کنید یا آن را بکشید تا شبکه ریپلای‌هایش مشخص شود.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- EXPORT CENTER -->
+        <section id="view-export" class="view-section">
+          <div class="status-row wrap">
+            <div>
+              <h2>خروجی داده</h2>
+              <p class="text-xs text-mut">تولید خروجی تمیز و کم‌حجم JSON، ZIP یا CSV بدون کند شدن مرورگر</p>
+            </div>
+            <span class="badge-clean mono" id="export-size-est">—</span>
+          </div>
+
           <div class="grid-3">
-            <div class="elevated-card stack-sm">
-              <strong class="text-xs text-sky">۱. انتخاب افراد</strong>
+            <div class="surface-card stack-sm">
+              <div class="step-label">۱. محدوده داده‌ها</div>
               <select id="export-person-select" class="input-ctrl w-full">
                 <option value="__ALL_HUMANS__">همه انسان‌ها</option>
                 <option value="__ALL_INCLUDING_BOTS__">همه شامل ربات‌ها</option>
               </select>
-              <label class="row-gap text-xs text-sec"><input id="export-exclude-service" type="checkbox" checked /> حذف پیام‌های سیستمی</label>
-              <label class="row-gap text-xs text-sec"><input id="export-text-only" type="checkbox" /> فقط پیام‌های متنی</label>
+              <label class="check-row"><input id="export-exclude-service" type="checkbox" checked /> حذف پیام‌های سیستمی</label>
+              <label class="check-row"><input id="export-text-only" type="checkbox" /> فقط پیام‌های متنی</label>
             </div>
-            <div class="elevated-card stack-sm">
-              <strong class="text-xs text-sky">۲. سطح سبکی ساختار</strong>
-              <label class="row-gap text-xs text-sec"><input type="radio" name="export-schema" value="ultralight" checked /> فوق‌سبک (id, t, text, reply_to, via)</label>
-              <label class="row-gap text-xs text-sec"><input type="radio" name="export-schema" value="standard" /> استاندارد سبک (+ type, fwd, media)</label>
-              <label class="row-gap text-xs text-sec"><input id="export-minify" type="checkbox" checked /> فشرده‌سازی تک‌خطی (Minify)</label>
+
+            <div class="surface-card stack-sm">
+              <div class="step-label">۲. ساختار خروجی</div>
+              <label class="check-row"><input type="radio" name="export-schema" value="ultralight" checked /> فوق‌سبک (id, t, text, reply_to)</label>
+              <label class="check-row"><input type="radio" name="export-schema" value="standard" /> استاندارد (+ type, fwd, media)</label>
+              <label class="check-row"><input id="export-minify" type="checkbox" checked /> فشرده‌سازی تک‌خطی (Minify)</label>
             </div>
-            <div class="elevated-card stack-sm">
-              <strong class="text-xs text-sky">۳. دریافت خروجی</strong>
-              <button id="btn-download-grouped-json" class="btn-primary w-full">دانلود یک فایل JSON (تفکیک‌شده)</button>
-              <button id="btn-download-per-person-zip" class="btn-sec btn-emerald w-full">دانلود ZIP (هر شخص یک فایل)</button>
+
+            <div class="surface-card stack-sm">
+              <div class="step-label">۳. دانلود</div>
+              <button id="btn-download-grouped-json" class="btn-primary w-full">
+                <i data-lucide="file-down"></i>
+                <span>دانلود JSON یکپارچه</span>
+              </button>
+              <button id="btn-download-per-person-zip" class="btn-sec w-full">
+                <i data-lucide="archive"></i>
+                <span>دانلود ZIP (به تفکیک شخص)</span>
+              </button>
+              <button id="btn-download-summary-csv" class="btn-ghost w-full">
+                <i data-lucide="file-spreadsheet"></i>
+                <span>گزارش آماری CSV (اعضا)</span>
+              </button>
             </div>
           </div>
-          <div>
-            <div class="status-row mb-2">
-              <span class="text-xs text-sec">پیش‌نمایش زنده خروجی JSON</span>
-              <button id="btn-copy-json-preview" class="btn-sec compact">کپی نمونه</button>
+
+          <div class="surface-card stack-sm">
+            <div class="status-row">
+              <span class="text-xs text-mut">پیش‌نمایش نمونه</span>
+              <button id="btn-copy-json-preview" class="btn-ghost compact">
+                <i data-lucide="copy"></i>
+                <span>کپی</span>
+              </button>
             </div>
             <pre id="export-preview-code" class="code-box" dir="ltr"></pre>
           </div>
+        </section>
+
+        <!-- MANAGED TEMPORARY CACHE -->
+        <section id="view-cache" class="view-section">
+          <div class="status-row wrap">
+            <div>
+              <h2>مدیریت حافظه موقت</h2>
+              <p class="text-xs text-mut">ذخیره‌سازی تکه‌تکه‌ای (Chunked IndexedDB) مناسب برای آرشیوهای ۷۰۰ تا ۸۰۰ مگابایتی</p>
+            </div>
+            <div class="row-gap">
+              <button id="btn-cache-save-current" class="btn-primary compact">
+                <i data-lucide="bookmark-plus"></i>
+                <span>ذخیره آرشیو فعلی</span>
+              </button>
+              <button id="btn-cache-clear-all" class="btn-ghost compact text-rose">
+                <i data-lucide="trash-2"></i>
+                <span>پاک‌سازی همه</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="surface-card stack-sm">
+              <div class="status-row">
+                <span class="text-xs text-mut">فضای مصرفی مرورگر</span>
+                <span class="mono text-xs" id="cache-quota-text">—</span>
+              </div>
+              <div class="prog-track"><div id="cache-quota-bar" class="prog-fill"></div></div>
+              <div class="status-row text-xs text-mut">
+                <span id="cache-archives-summary">۰ آرشیو ذخیره شده</span>
+                <span id="cache-total-bytes" class="mono">0 MB</span>
+              </div>
+            </div>
+
+            <div class="surface-card stack-sm">
+              <div class="status-row">
+                <span class="text-xs text-mut">سقف مجاز حافظه موقت (LRU)</span>
+                <select id="cache-limit-select" class="input-ctrl compact">
+                  <option value="524288000">۵۰۰ مگابایت</option>
+                  <option value="1073741824">۱ گیگابایت</option>
+                  <option value="1610612736">۱.۵ گیگابایت</option>
+                  <option value="3221225472">۳ گیگابایت</option>
+                  <option value="0">بدون محدودیت</option>
+                </select>
+              </div>
+              <label class="check-row">
+                <input id="cache-auto-evict" type="checkbox" checked />
+                <span>حذف خودکار قدیمی‌ترین آرشیوها هنگام رسیدن به سقف</span>
+              </label>
+              <div class="text-xs text-mut">پیام‌ها در بسته‌های ۲۵هزارتایی ذخیره می‌شوند تا هنگام باز کردن آرشیو، داشبورد فوری نمایش داده شود.</div>
+            </div>
+          </div>
+
+          <div id="cache-save-progress" class="surface-card stack-sm hidden">
+            <div class="status-row">
+              <strong class="text-sm" id="cache-save-stage">در حال ذخیره تکه‌تکه‌ای...</strong>
+              <strong class="mono text-sky text-sm" id="cache-save-pct">0%</strong>
+            </div>
+            <div class="prog-track"><div id="cache-save-bar" class="prog-fill"></div></div>
+            <div class="text-xs text-mut" id="cache-save-detail">—</div>
+          </div>
+
+          <div id="cache-list-host" class="stack-sm"></div>
+        </section>
+
+        <!-- COMPREHENSIVE SETTINGS -->
+        <section id="view-settings" class="view-section">
+          <div class="status-row wrap">
+            <div>
+              <h2>تنظیمات برنامه</h2>
+              <p class="text-xs text-mut">تمام تنظیمات به‌صورت محلی در مرورگر شما ذخیره و بلافاصله اعمال می‌شوند.</p>
+            </div>
+            <button id="btn-settings-reset" class="btn-ghost compact text-rose">
+              <i data-lucide="rotate-ccw"></i>
+              <span>بازنشانی همه</span>
+            </button>
+          </div>
+
+          <div class="settings-layout">
+            <nav class="settings-nav" id="settings-nav">
+              <button class="snav-btn active" data-stab="appearance"><i data-lucide="palette"></i><span>ظاهر و چیدمان</span></button>
+              <button class="snav-btn" data-stab="reading"><i data-lucide="message-square"></i><span>پیام‌ها و نمایش</span></button>
+              <button class="snav-btn" data-stab="analysis"><i data-lucide="sliders-horizontal"></i><span>تحلیل و فیلترها</span></button>
+              <button class="snav-btn" data-stab="graph"><i data-lucide="share-2"></i><span>گراف تعاملات</span></button>
+              <button class="snav-btn" data-stab="storage"><i data-lucide="hard-drive"></i><span>حافظه و خروجی</span></button>
+              <button class="snav-btn" data-stab="shortcuts"><i data-lucide="keyboard"></i><span>میانبرها</span></button>
+            </nav>
+
+            <div class="settings-panels">
+              <!-- Appearance -->
+              <div class="surface-card stack-md stab-panel" data-stab-panel="appearance">
+                <h3>ظاهر و چیدمان</h3>
+                <div class="setting-row">
+                  <div><div class="setting-title">تم رنگی</div><div class="setting-desc">انتخاب حالت تیره (Obsidian) یا روشن (Alabaster)</div></div>
+                  <div class="seg-tabs" data-seg-setting="theme">
+                    <button class="seg-btn" data-val="dark">تیره</button>
+                    <button class="seg-btn" data-val="light">روشن</button>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">تراکم رابط کاربری</div><div class="setting-desc">فاصله‌گذاری کارت‌ها و لیست‌ها برای صفحه‌های بزرگ یا کوچک</div></div>
+                  <div class="seg-tabs" data-seg-setting="density">
+                    <button class="seg-btn" data-val="comfortable">راحت</button>
+                    <button class="seg-btn" data-val="compact">فشرده</button>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">اندازه فونت</div><div class="setting-desc">مقیاس متن در تمام بخش‌های برنامه</div></div>
+                  <div class="seg-tabs" data-seg-setting="fontScale">
+                    <button class="seg-btn" data-val="sm">کوچک</button>
+                    <button class="seg-btn" data-val="md">معمولی</button>
+                    <button class="seg-btn" data-val="lg">بزرگ</button>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">کاهش انیمیشن‌ها</div><div class="setting-desc">غیرفعال کردن حرکت‌ها و افکت‌های نرم (مناسب سیستم‌های ضعیف‌تر)</div></div>
+                  <label class="switch"><input type="checkbox" data-bool-setting="reduceMotion" /><span></span></label>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">قالب اعداد</div><div class="setting-desc">نمایش اعداد با ارقام فارسی یا لاتین</div></div>
+                  <div class="seg-tabs" data-seg-setting="digits">
+                    <button class="seg-btn" data-val="fa">۱۲۳ فارسی</button>
+                    <button class="seg-btn" data-val="en">123 لاتین</button>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">قالب تاریخ</div><div class="setting-desc">نمایش تاریخ‌ها به صورت شمسی یا میلادی</div></div>
+                  <div class="seg-tabs" data-seg-setting="calendar">
+                    <button class="seg-btn" data-val="fa-IR">شمسی</button>
+                    <button class="seg-btn" data-val="en-CA">میلادی</button>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">نمایش نوار وضعیت پایین</div><div class="setting-desc">اطلاعات سریع آرشیو، حافظه و کلیدهای میانبر</div></div>
+                  <label class="switch"><input type="checkbox" data-bool-setting="showStatusBar" /><span></span></label>
+                </div>
+              </div>
+
+              <!-- Reading -->
+              <div class="surface-card stack-md stab-panel hidden" data-stab-panel="reading">
+                <h3>پیام‌ها و نمایش</h3>
+                <div class="setting-row">
+                  <div><div class="setting-title">حالت پیش‌فرض نمایش پیام‌ها</div><div class="setting-desc">حبابی (مثل تلگرام) یا جدولی (برای بررسی دقیق داده)</div></div>
+                  <div class="seg-tabs" data-seg-setting="msgViewMode">
+                    <button class="seg-btn" data-val="bubble">حبابی</button>
+                    <button class="seg-btn" data-val="table">جدولی</button>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">تعداد پیام در هر صفحه</div><div class="setting-desc">مقدار بالاتر برای اسکرول طولانی‌تر و پیمایش کمتر</div></div>
+                  <select class="input-ctrl compact" data-num-setting="msgPageSize">
+                    <option value="25">۲۵ پیام</option>
+                    <option value="40">۴۰ پیام</option>
+                    <option value="60">۶۰ پیام</option>
+                    <option value="100">۱۰۰ پیام</option>
+                  </select>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">نمایش جداکننده تاریخ</div><div class="setting-desc">درج تاریخ بین پیام‌های روزهای مختلف</div></div>
+                  <label class="switch"><input type="checkbox" data-bool-setting="showDateDividers" /><span></span></label>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">پیش‌نمایش ریپلای</div><div class="setting-desc">نمایش نام و خلاصه پیام پاسخ‌داده‌شده بالای حباب</div></div>
+                  <label class="switch"><input type="checkbox" data-bool-setting="showReplyPreview" /><span></span></label>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">نمایش ری‌اکشن‌ها</div><div class="setting-desc">نمایش ایموجی و تعداد واکنش‌ها زیر هر پیام</div></div>
+                  <label class="switch"><input type="checkbox" data-bool-setting="showReactions" /><span></span></label>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">تفکیک خودکار دوطرف در پی‌وی</div><div class="setting-desc">حتی قبل از انتخاب «من:»، دو طرف گفتگو را در دو سمت نمایش دهد</div></div>
+                  <label class="switch"><input type="checkbox" data-bool-setting="autoSplitPv" /><span></span></label>
+                </div>
+              </div>
+
+              <!-- Analysis -->
+              <div class="surface-card stack-md stab-panel hidden" data-stab-panel="analysis">
+                <h3>تحلیل و فیلترها</h3>
+                <div class="setting-row">
+                  <div><div class="setting-title">فیلتر پیش‌فرض ربات‌ها</div><div class="setting-desc">وضعیت پیش‌فرض نمایش پیام‌های ربات در بخش پیام‌ها</div></div>
+                  <select class="input-ctrl compact" data-str-setting="defaultBotMode">
+                    <option value="humans">فقط انسان‌ها</option>
+                    <option value="all">همه (شامل ربات)</option>
+                    <option value="bots">فقط ربات‌ها</option>
+                  </select>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">مخفی کردن Deleted Account</div><div class="setting-desc">عدم نمایش حساب‌های حذف‌شده در لیست کارت افراد</div></div>
+                  <label class="switch"><input type="checkbox" data-bool-setting="hideDeletedAccounts" /><span></span></label>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">نمایش کلمات کلیدی در داشبورد</div><div class="setting-desc">تعداد تگ‌های نمایش‌داده‌شده در ابر کلمات</div></div>
+                  <select class="input-ctrl compact" data-num-setting="maxKeywords">
+                    <option value="20">۲۰ کلمه</option>
+                    <option value="40">۴۰ کلمه</option>
+                    <option value="60">۶۰ کلمه</option>
+                  </select>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">باز کردن خودکار پنل جزئیات</div><div class="setting-desc">پس از بارگذاری آرشیو، پنل اطلاعات سمت چپ باز شود</div></div>
+                  <label class="switch"><input type="checkbox" data-bool-setting="autoOpenInspector" /><span></span></label>
+                </div>
+              </div>
+
+              <!-- Graph -->
+              <div class="surface-card stack-md stab-panel hidden" data-stab-panel="graph">
+                <h3>گراف تعاملات</h3>
+                <div class="setting-row">
+                  <div><div class="setting-title">حداکثر گره‌های پیش‌فرض</div><div class="setting-desc">تعداد اعضای نمایش‌داده‌شده هنگام باز کردن گراف</div></div>
+                  <select class="input-ctrl compact" data-num-setting="graphMaxNodes">
+                    <option value="40">۴۰ گره</option>
+                    <option value="90">۹۰ گره</option>
+                    <option value="140">۱۴۰ گره</option>
+                    <option value="180">۱۸۰ گره</option>
+                  </select>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">حداقل وزن اتصال</div><div class="setting-desc">حذف یال‌های ضعیف‌تر برای گراف خلوت‌تر</div></div>
+                  <select class="input-ctrl compact" data-num-setting="graphMinWeight">
+                    <option value="1">۱ تعامل</option>
+                    <option value="2">۲ تعامل</option>
+                    <option value="5">۵ تعامل</option>
+                    <option value="10">۱۰ تعامل</option>
+                  </select>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">فیزیک زنده پیش‌فرض</div><div class="setting-desc">شناور بودن نرم و طبیعی گره‌ها</div></div>
+                  <label class="switch"><input type="checkbox" data-bool-setting="graphFloating" /><span></span></label>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">حذف ربات‌ها از گراف</div><div class="setting-desc">تمرکز فقط روی شبکه تعاملات انسانی</div></div>
+                  <label class="switch"><input type="checkbox" data-bool-setting="graphExcludeBots" /><span></span></label>
+                </div>
+              </div>
+
+              <!-- Storage & Export -->
+              <div class="surface-card stack-md stab-panel hidden" data-stab-panel="storage">
+                <h3>حافظه و خروجی</h3>
+                <div class="setting-row">
+                  <div><div class="setting-title">سقف حافظه موقت (LRU)</div><div class="setting-desc">حداکثر فضای پیشنهادی برای آرشیوهای کش‌شده در مرورگر</div></div>
+                  <select class="input-ctrl compact" id="settings-cache-limit">
+                    <option value="524288000">۵۰۰ مگابایت</option>
+                    <option value="1073741824">۱ گیگابایت</option>
+                    <option value="1610612736">۱.۵ گیگابایت</option>
+                    <option value="3221225472">۳ گیگابایت</option>
+                    <option value="0">بدون محدودیت</option>
+                  </select>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">پاک‌سازی خودکار LRU</div><div class="setting-desc">حذف خودکار قدیمی‌ترین آرشیو هنگام رسیدن به سقف</div></div>
+                  <label class="switch"><input type="checkbox" id="settings-cache-auto-evict" /><span></span></label>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">ساختار پیش‌فرض خروجی JSON</div><div class="setting-desc">سبک‌ترین یا کامل‌ترین اسکیما</div></div>
+                  <div class="seg-tabs" data-seg-setting="exportSchema">
+                    <button class="seg-btn" data-val="ultralight">فوق‌سبک</button>
+                    <button class="seg-btn" data-val="standard">استاندارد</button>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">فشرده‌سازی تک‌خطی (Minify)</div><div class="setting-desc">کاهش حجم فایل خروجی JSON</div></div>
+                  <label class="switch"><input type="checkbox" data-bool-setting="exportMinify" /><span></span></label>
+                </div>
+                <div class="setting-row">
+                  <div><div class="setting-title">حذف پیام‌های سیستمی در خروجی</div><div class="setting-desc">پاک‌سازی رویدادهای تاریخ، عضویت و تغییر نام</div></div>
+                  <label class="switch"><input type="checkbox" data-bool-setting="exportExcludeService" /><span></span></label>
+                </div>
+              </div>
+
+              <!-- Shortcuts -->
+              <div class="surface-card stack-sm stab-panel hidden" data-stab-panel="shortcuts">
+                <h3>کلیدهای میانبر</h3>
+                <div class="shortcut-list">
+                  <div class="shortcut-row"><span>باز کردن جستجوی سریع و فرمان‌ها</span><kbd dir="ltr">Ctrl + K</kbd></div>
+                  <div class="shortcut-row"><span>تمرکز روی جستجوی پیام‌ها</span><kbd dir="ltr">/</kbd></div>
+                  <div class="shortcut-row"><span>باز و بسته کردن منوی کناری</span><kbd dir="ltr">B</kbd></div>
+                  <div class="shortcut-row"><span>باز و بسته کردن پنل جزئیات</span><kbd dir="ltr">I</kbd></div>
+                  <div class="shortcut-row"><span>بستن پنجره یا پنل فعال</span><kbd dir="ltr">Esc</kbd></div>
+                  <div class="shortcut-row"><span>جابجایی سریع بین صفحات اصلی</span><kbd dir="ltr">1 … 9</kbd></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Collapsible Contextual Inspector Drawer (Lector-style split side panel) -->
+      <aside id="inspector-drawer" class="inspector-drawer collapsed" aria-label="پنل جزئیات">
+        <div class="inspector-head">
+          <div class="row-gap">
+            <i data-lucide="info"></i>
+            <strong class="text-sm" id="inspector-title">خلاصه آرشیو</strong>
+          </div>
+          <button id="btn-inspector-close" class="icon-btn compact-ico" title="بستن پنل" aria-label="بستن">
+            <i data-lucide="x"></i>
+          </button>
         </div>
-      </section>
-    </main>
+        <div class="inspector-body stack-md" id="inspector-body">
+          <div class="cache-empty">
+            <i data-lucide="layers"></i>
+            <div class="text-xs">یک آرشیو بارگذاری کنید یا روی هر پیام کلیک کنید تا جزئیات آن اینجا نمایش داده شود.</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Ultra-slim Bottom Status Bar -->
+    <footer class="app-footer" id="app-footer">
+      <div class="foot-group">
+        <span class="foot-item"><span class="dot-offline" aria-hidden="true"></span><span id="foot-status">آماده</span></span>
+        <span class="foot-sep">|</span>
+        <span class="foot-item mono" id="foot-archive-info">بدون آرشیو</span>
+      </div>
+      <div class="foot-group">
+        <span class="foot-item" id="foot-cache-info">کش: 0 MB</span>
+        <span class="foot-sep">|</span>
+        <span class="foot-item"><kbd dir="ltr">Ctrl+K</kbd> فرمان‌ها</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Command Palette (Ctrl+K) -->
+  <div id="cmd-palette" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="جستجوی سریع">
+    <div class="surface-card cmd-modal">
+      <div class="cmd-input-row">
+        <i data-lucide="search"></i>
+        <input id="cmd-input" type="text" placeholder="نام صفحه، عضو، آرشیو یا فرمان..." autocomplete="off" />
+        <kbd dir="ltr">Esc</kbd>
+      </div>
+      <div id="cmd-results" class="cmd-results"></div>
+    </div>
   </div>
 
   <!-- Person Modal -->
@@ -330,7 +896,7 @@
           <h3 id="pm-name">—</h3>
           <div id="pm-badges" class="row-gap wrap mt-1"></div>
         </div>
-        <button id="pm-close" class="btn-sec compact">بستن</button>
+        <button id="pm-close" class="btn-ghost compact"><i data-lucide="x"></i><span>بستن</span></button>
       </div>
       <div id="pm-body" class="stack-md"></div>
     </div>
@@ -338,10 +904,10 @@
 
   <!-- Lightbox -->
   <div id="lightbox" class="modal-backdrop hidden">
-    <button id="lb-close" class="btn-sec lb-close">بستن</button>
+    <button id="lb-close" class="btn-sec lb-close"><i data-lucide="x"></i><span>بستن</span></button>
     <div class="lb-inner">
       <img id="lb-img" src="" alt="پیش‌نمایش" />
-      <div id="lb-caption" class="text-xs"></div>
+      <div id="lb-caption" class="text-xs text-sec"></div>
     </div>
   </div>
 
