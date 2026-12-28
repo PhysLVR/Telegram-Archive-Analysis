@@ -12,7 +12,7 @@ function buildManifest(base) {
   const scope = base === './' ? './' : base;
   const asset = (file) => (base === './' ? `./${file}` : `${base}${file}`);
   return {
-    id: scope,
+    id: base === './' ? '/Telegram-Archive-Analysis/' : base,
     name: 'TAA | TG Archive Analyzer',
     short_name: 'TAA',
     description: 'تحلیل محلی و آفلاین آرشیوهای تلگرام (گروه، پی‌وی و کانال)',
